@@ -6,9 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Nandini-0321/Expensio/stargazers"><img src="https://img.shields.io/github/stars/Nandini-0321/Expensio?style=for-the-badge&color=FF9F43" alt="Stars"/></a>
-  <a href="https://github.com/Nandini-0321/Expensio/network/members"><img src="https://img.shields.io/github/forks/Nandini-0321/Expensio?style=for-the-badge&color=FF9F43" alt="Forks"/></a>
-  <a href="https://github.com/Nandini-0321/Expensio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Nandini-0321/Expensio?style=for-the-badge&color=FF9F43" alt="License"/></a>
+  <a href="https://github.com/Nandini-0321/Personal-Finance-Tracker/stargazers"><img src="https://img.shields.io/github/stars/Nandini-0321/Personal-Finance-Tracker?style=for-the-badge&color=FF9F43" alt="Stars"/></a>
+  <a href="https://github.com/Nandini-0321/Personal-Finance-Tracker/network/members"><img src="https://img.shields.io/github/forks/Nandini-0321/Personal-Finance-Tracker?style=for-the-badge&color=FF9F43" alt="Forks"/></a>
 </p>
 
 <p align="center">
@@ -66,7 +65,7 @@ With a clean interface and real-time analytics, the platform transforms everyday
 ## 📂 Project Structure
 
 ```text
-Expensio/
+Personal-Finance-Tracker/
 ├── css/
 │   └── styles.css          # UI design system
 ├── js/
@@ -94,8 +93,8 @@ Expensio/
 
 ### 1️⃣ Clone the Repository
 ```bash
-git clone https://github.com/Nandini-0321/Expensio.git
-cd Expensio
+git clone https://github.com/Nandini-0321/Personal-Finance-Tracker.git
+cd Personal-Finance-Tracker
 ```
 
 ### 2️⃣ Run the Application
