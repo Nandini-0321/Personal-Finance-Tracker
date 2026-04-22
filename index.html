@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expensio – Smart Expense Dashboard</title>
+  <meta name="description" content="A minimalist, professional personal finance tracker for the modern professional." />
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  
+  <!-- Components (Bootstrap for modals/dropdowns only) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Loading State -->
+  <div id="loading-screen" class="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Expensio</span>
+      </div>
+      
+      <nav>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="javascript:void(0)" class="nav-link active" id="nav-dashboard" onclick="App.switchSection('dashboard-view')">
+              <i class="fa-solid fa-house"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="javascript:void(0)" class="nav-link" id="nav-transactions" onclick="App.switchSection('transactions-view')">
+              <i class="fa-solid fa-receipt"></i>
+              <span>Transactions</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="javascript:void(0)" class="nav-link" id="nav-analytics" onclick="App.switchSection('analytics-view')">
+              <i class="fa-solid fa-chart-pie"></i>
+              <span>Analytics</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="javascript:void(0)" class="nav-link" id="nav-settings" onclick="App.switchSection('settings-view')">
+              <i class="fa-solid fa-gear"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      
+      <div class="mt-auto">
+        <button class="btn btn-outline w-100" id="themeToggle">
+          <i class="fa-solid fa-moon" id="themeIcon"></i>
+          <span>Appearance</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+
+      <!-- Dashboard View -->
+      <section id="dashboard-view">
+        <header class="view-header">
+          <div class="view-title">
+            <h1>Financial Overview</h1>
+            <p>Keep track of your monthly spending habits.</p>
+          </div>
+          <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTransactionModal">
+            <i class="fa-solid fa-plus"></i>
+            <span>Add Transaction</span>
+          </button>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="stat-grid">
+          <div class="card stat-card card-balance">
+            <span class="stat-label text-muted">Net Balance</span>
+            <span class="stat-value" id="netBalance">₹0.00</span>
+            <div class="stat-trend trend-up" id="balanceTrend">
+               <!-- Trend JS injected -->
+            </div>
+          </div>
+          <div class="card stat-card card-income">
+            <span class="stat-label text-muted">Total Income</span>
+            <span class="stat-value text-success" id="totalIncome">₹0.00</span>
+            <span class="stat-trend text-muted small">This Month</span>
+          </div>
+          <div class="card stat-card card-expense">
+            <span class="stat-label text-muted">Total Expenses</span>
+            <span class="stat-value text-danger" id="totalExpenses">₹0.00</span>
+            <span class="stat-trend text-muted small">This Month</span>
+          </div>
+          <div class="card stat-card card-savings">
+            <span class="stat-label text-muted">Savings Rate</span>
+            <span class="stat-value" id="savingsRate">0%</span>
+            <span class="stat-trend text-muted small">Month to date</span>
+          </div>
+        </div>
+
+        <!-- Budget & Charts -->
+        <div class="row g-4 mb-40">
+          <div class="col-lg-8">
+            <div class="card h-100">
+              <div class="card-header">
+                <span class="card-title">Income vs Expenses</span>
+                <select class="select w-auto" id="barChartPeriod">
+                  <option value="6">Last 6 Months</option>
+                  <option value="12">Last 12 Months</option>
+                </select>
+              </div>
+              <div class="chart-container">
+                <canvas id="barChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card h-100">
+              <div class="card-header">
+                <span class="card-title">Budget Tracker</span>
+                <button class="btn btn-sm btn-outline" data-bs-toggle="modal" data-bs-target="#budgetModal">Set</button>
+              </div>
+              <div class="mb-24">
+                <div class="flex justify-between mb-2">
+                   <span class="text-secondary small">Spent</span>
+                   <span class="fw-bold small" id="budgetSpent">₹0</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar" id="budgetProgressBar" style="width: 0%; background-color: var(--brand-primary);"></div>
+                </div>
+                <div class="flex justify-between mt-2">
+                   <span class="text-muted small" id="budgetPct">0%</span>
+                   <span class="text-muted small">Target: <span id="budgetAmount">₹0</span></span>
+                </div>
+              </div>
+              <div id="budgetAlert" class="alert alert-warning py-2 mb-0 d-none" style="font-size: 0.75rem;">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> Over budget alert!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Table -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Transactions</span>
+            <button class="btn btn-sm btn-outline border-0 text-primary" onclick="App.switchSection('transactions-view')">View All</button>
+          </div>
+          <div class="table-container">
+            <table id="txTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+            <div id="txEmpty" class="text-center py-5 text-muted d-none">
+              <i class="fa-solid fa-inbox d-block mb-3 fs-3"></i>
+              <p>No transactions found.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transactions View -->
+      <section id="transactions-view" class="d-none">
+        <header class="view-header">
+          <div class="view-title">
+            <h1>All Transactions</h1>
+            <p>View and manage your complete transaction history.</p>
+          </div>
+          <div class="flex gap-10">
+            <button class="btn btn-outline" onclick="Storage.exportAsCSV()">Export CSV</button>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTransactionModal">
+              <i class="fa-solid fa-plus"></i>
+              <span>Add Transaction</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="card">
+           <div class="table-container">
+              <table id="allTxTable">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="allTxTableBody">
+                  <!-- Rows injected by JS -->
+                </tbody>
+              </table>
+           </div>
+        </div>
+      </section>
+
+      <!-- Analytics View -->
+      <section id="analytics-view" class="d-none">
+        <header class="view-header">
+          <div class="view-title">
+            <h1>Analytics</h1>
+            <p>Visual insights into your financial health.</p>
+          </div>
+        </header>
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Expense Distribution</span></div>
+              <div class="chart-container">
+                <canvas id="donutChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+             <div class="card">
+                <div class="card-header"><span class="card-title">Savings Trend</span></div>
+                <div class="chart-container">
+                <canvas id="heroMiniChart"></canvas>
+             </div>
+             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings View -->
+      <section id="settings-view" class="d-none">
+        <header class="view-header">
+          <div class="view-title">
+            <h1>Settings</h1>
+            <p>Personalize your Expensio experience.</p>
+          </div>
+        </header>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <!-- Preferences Card -->
+            <div class="card mb-4">
+              <div class="settings-section">
+                <div class="settings-header">
+                  <i class="fa-solid fa-coins text-primary"></i>
+                  <h3 class="settings-title">Currency & Regional</h3>
+                </div>
+                <p class="settings-desc">Choose your default currency for transactions.</p>
+                <div class="row g-3 mt-1">
+                  <div class="col-md-6">
+                    <label class="label">Main Currency</label>
+                    <select class="select" id="prefCurrency">
+                      <option value="₹">Indian Rupee (₹)</option>
+                      <option value="$">US Dollar ($)</option>
+                      <option value="€">Euro (€)</option>
+                      <option value="£">British Pound (£)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-section mt-4">
+                <div class="settings-header">
+                  <i class="fa-solid fa-bullseye text-primary"></i>
+                  <h3 class="settings-title">Financial Goal</h3>
+                </div>
+                <p class="settings-desc">Set your target monthly budget limit.</p>
+                <div class="row g-3 mt-1">
+                  <div class="col-md-6">
+                    <label class="label">Monthly Budget Limit</label>
+                    <input type="number" class="input" id="prefBudget" placeholder="50000">
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-section mt-4">
+                <div class="settings-header">
+                  <i class="fa-solid fa-bell text-primary"></i>
+                  <h3 class="settings-title">Smart Notifications</h3>
+                </div>
+                <p class="settings-desc">Configure system alerts for your spending.</p>
+                <div class="form-check form-switch mb-3 mt-2">
+                  <input class="form-check-input" type="checkbox" id="prefBudgetAlert" checked>
+                  <label class="form-check-label text-secondary small" for="prefBudgetAlert">Budget Exceeded Alert</label>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="prefLargeExpAlert" checked>
+                  <label class="form-check-label text-secondary small" for="prefLargeExpAlert">Large Expense Warning (> ₹10k)</label>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-top border-subtle">
+                <button class="btn btn-primary" id="savePreferencesBtn">Save Preferences</button>
+              </div>
+            </div>
+
+            <!-- Category Management Card -->
+            <div class="card">
+              <div class="settings-header">
+                <i class="fa-solid fa-tags text-primary"></i>
+                <h3 class="settings-title">Category Management</h3>
+              </div>
+              <p class="settings-desc">Add or remove custom categories.</p>
+              <div class="mb-4">
+                <label class="label">Add New Category</label>
+                <div class="flex gap-10">
+                  <input type="text" class="input" id="newCatName" placeholder="e.g., Gym">
+                  <select class="select w-auto" id="newCatType">
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                  </select>
+                  <button class="btn btn-primary" id="addCatBtn"><i class="fa-solid fa-plus"></i></button>
+                </div>
+              </div>
+              <div class="table-container">
+                <table class="small">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="settingsCatTableBody">
+                    <!-- Categories injected by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <!-- Appearance Card -->
+            <div class="card mb-4">
+              <div class="settings-header">
+                <h3 class="settings-title">🌗 Appearance</h3>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-secondary small">Dark Theme</span>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="themeSwitch">
+                </div>
+              </div>
+            </div>
+
+            <!-- Data Management Card -->
+            <div class="card">
+              <div class="settings-header">
+                <h3 class="settings-title">📁 Data Management</h3>
+              </div>
+              <div class="d-grid gap-2">
+                <button class="btn btn-outline w-100" onclick="Storage.exportAsCSV()">
+                   <i class="fa-solid fa-file-csv me-2"></i>Export CSV
+                </button>
+                <button class="btn btn-outline w-100" onclick="Storage.exportAsJSON()">
+                   <i class="fa-solid fa-file-code me-2"></i>Export JSON
+                </button>
+                <button class="btn btn-danger-outline w-100 mt-3" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                   <i class="fa-solid fa-trash-can me-2"></i>Clear All Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- Modals -->
+  <!-- Add Transaction Modal -->
+  <div class="modal fade" id="addTransactionModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg);">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h5 class="fw-bold" id="txModalTitle">Add Transaction</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-4">
+          <form id="transactionForm">
+            <input type="hidden" id="editTxId" />
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="label">Amount</label>
+                <input type="number" class="input" id="txAmount" placeholder="0.00" required step="0.01">
+              </div>
+              <div class="col-md-6">
+                <label class="label">Date</label>
+                <input type="date" class="input" id="txDate" required>
+              </div>
+              <div class="col-md-6">
+                <label class="label">Type</label>
+                <select class="select" id="txType">
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="label">Category</label>
+                <select class="select" id="txCategory"></select>
+              </div>
+              <div class="col-12">
+                <label class="label">Notes</label>
+                <input type="text" class="input" id="txNotes" placeholder="What's this for?">
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveTxBtn">Save Transaction</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Budget Modal -->
+  <div class="modal fade" id="budgetModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-body py-4">
+          <h6 class="fw-bold mb-3">Set Monthly Goal</h6>
+          <label class="label">Target Amount</label>
+          <input type="number" class="input mb-3" id="budgetInput" placeholder="Enter amount">
+          <div class="flex gap-10">
+            <button class="btn btn-outline flex-grow-1" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn btn-primary flex-grow-1" id="saveBudgetBtn">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-body p-4 text-center">
+          <div class="text-danger mb-3" style="font-size: 2rem;"><i class="fa-solid fa-circle-exclamation"></i></div>
+          <h6 class="fw-bold mb-2">Are you sure?</h6>
+          <p class="text-secondary small mb-4">This transaction will be permanently removed.</p>
+          <div class="flex gap-10">
+            <button class="btn btn-outline flex-grow-1" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn btn-primary bg-danger border-0 flex-grow-1" id="confirmDeleteBtn">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
